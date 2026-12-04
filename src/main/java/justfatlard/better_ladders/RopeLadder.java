@@ -184,6 +184,9 @@ public final class RopeLadder {
 
 		/** @return whether the rope is down, one way or another */
 		boolean tick() {
+			// Nobody near enough to keep the column loaded: the rope hangs where it is until
+			// somebody is, rather than loading the chunk again to carry on.
+			if (!level.hasChunkAt(at)) return false;
 			if (wait-- > 0) return false;
 
 			// The world was measured when the rope left the hand and has had ticks to change since.
