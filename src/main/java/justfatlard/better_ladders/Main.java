@@ -60,7 +60,7 @@ public class Main implements ModInitializer {
 		Registry.register(BuiltInRegistries.ITEM, ROPE_LADDER_ID, ROPE_LADDER_ITEM);
 		RopeLadder.init();
 
-		System.out.println("[" + MOD_ID + "] Loaded (server-side with Pandorical)");
+		LOGGER.info("Loaded (server-side with Pandorical)");
 	}
 
 	/** Ship one of our {@code minecraft}-namespace overrides, which registerModAssets skips. */
