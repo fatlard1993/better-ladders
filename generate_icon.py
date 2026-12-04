@@ -1,8 +1,12 @@
 #!/usr/bin/env python3
-"""Generate Better Ladders' mod menu icon: the rope ladder, against a wall.
+"""Generate Better Ladders' mod menu icon: the mod's own 3D ladder, two
+blocks tall, standing on its own on the grass with its shadow beside it.
 
-Planks behind it because a ladder is a thing on a wall, dimmed so the rope and
-rungs carry the picture. Colours are the vanilla textures' own.
+Inventory-style isometric, three screen pixels to a texel. The ladder is the
+mod's block model (models/block/ladder.json) drawn element by element with
+vanilla's ladder texture and each face's own uv, so the rails' sides and the
+rungs' tops show against open sky; nothing holds it up, because these ladders
+need no wall. Its shadow on the grass is the same boxes swept along the light.
 
 Pure stdlib PNG reader and writer (zlib + struct) so it runs without Pillow, the
 same script generated art approach as the rest of the suite. Deterministic:
@@ -12,17 +16,16 @@ Usage: python3 generate_icon.py [path/to/minecraft.jar]
 """
 
 import glob
+import json
 import os
 import struct
 import sys
 import zipfile
 import zlib
-from collections import Counter
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 OUT = os.path.join(HERE, "src/main/resources/assets/better-ladders-justfatlard/icon.png")
 
-CLEAR = (0, 0, 0, 0)
 _JAR = None
 
 
@@ -191,81 +194,198 @@ def write_png(path, pixels):
     print("wrote %s (%dx%d)" % (path, width, height))
 
 
+ASSETS = os.path.join(HERE, "src/main/resources/assets")
+SIZE = 128
+SKY = (0x8E, 0xB4, 0xEC, 0xFF)
+RIM = (0x16, 0x17, 0x1C, 0xFF)
+GRASS_TINT = (0x91, 0xBD, 0x59)
+# Inventory lighting: tops full, the face toward +z a little down, toward +x further.
+LIGHT = {"up": 1.0, "south": 0.8, "east": 0.6}
 
 
-def tones(texture, keep=5):
-    """A texture's own colours, darkest first."""
-    rows = vanilla(texture)[:16]
-    counts = Counter(px for row in rows for px in row if px[3])
-    return sorted((px for px, _ in counts.most_common(keep)),
-                  key=lambda p: 0.299 * p[0] + 0.587 * p[1] + 0.114 * p[2])
+def shade(px, factor):
+    return (min(255, int(px[0] * factor)), min(255, int(px[1] * factor)),
+            min(255, int(px[2] * factor)), px[3])
 
 
-def wood():
-    """Ladder timber: shadow and body."""
-    shades = tones("block/ladder.png")
-    return shades[0], shades[-2]
+def tint(px, colour):
+    return (px[0] * colour[0] // 255, px[1] * colour[1] // 255,
+            px[2] * colour[2] // 255, px[3])
 
 
-def rope():
-    """String's two pale tones. Deliberately not its darkest, which is the item outline: a
-    black-edged rope reads as wrought iron, and string has no dark in it at all."""
-    shades = tones("item/string.png")
-    return shades[-2], shades[-1]
+def own(path):
+    with open(os.path.join(ASSETS, path), "rb") as f:
+        return decode_png(f.read())
 
 
-# The rails hang, so they sway: one pixel in and back over the drop rather than ruled straight.
-SWAY = (0, 0, 1, 1, 1, 0, 0, -1, -1, -1, 0, 0, 1, 1, 1, 0)
-
-LEFT_RAIL, RIGHT_RAIL = 4, 11
-RUNG_ROWS = (2, 5, 8, 11, 14)
+def model(path):
+    with open(os.path.join(ASSETS, path)) as f:
+        return json.load(f)["elements"]
 
 
-def build_item():
-    wood_shadow, wood_body = wood()
-    rope_shadow, rope_light = rope()
-    sprite = [[CLEAR] * 16 for _ in range(16)]
+class Canvas:
+    """A 128px square in the isometric view of an inventory block, K screen
+    pixels to a texel: x runs down to the right, z down to the left, y up.
+    Faces are textures laid texel for texel, sheared to the view, never
+    smoothed; a depth buffer sorts what hides what."""
 
-    # Rungs first, rails over them: the rope runs down the outside of the rungs it carries,
-    # and drawing it second is the cheapest way to say so.
-    for y in RUNG_ROWS:
-        drift = SWAY[y]
-        for x in range(LEFT_RAIL + drift + 1, RIGHT_RAIL + drift):
-            if not (0 <= x < 16):
+    def __init__(self, ox, oy, k):
+        self.ox, self.oy, self.k = ox, oy, k
+        self.px = [[SKY] * SIZE for _ in range(SIZE)]
+        self.depth = [[None] * SIZE for _ in range(SIZE)]
+
+    def put(self, sx, sy, d, colour):
+        if 0 <= sx < SIZE and 0 <= sy < SIZE and colour[3] > 127:
+            if self.depth[sy][sx] is None or d >= self.depth[sy][sx]:
+                self.depth[sy][sx] = d
+                self.px[sy][sx] = colour[:3] + (255,)
+
+    def box(self, lo, hi, faces):
+        """An axis-aligned box from lo to hi (x, y, z, in texels). faces maps
+        "up", "south" (+z) and "east" (+x) to colour(a, b, c) of the world point
+        on that face, or None to leave the face out."""
+        (x0, y0, z0), (x1, y1, z1) = lo, hi
+        k = self.k
+        xs = [(x - z) * k for x in (x0, x1) for z in (z0, z1)]
+        ys = [((x + z) / 2 - y) * k for x in (x0, x1) for z in (z0, z1) for y in (y0, y1)]
+        e = 1e-6
+        for sy in range(int(min(ys)) + self.oy - 1, int(max(ys)) + self.oy + 2):
+            for sx in range(int(min(xs)) + self.ox - 1, int(max(xs)) + self.ox + 2):
+                X = (sx - self.ox + 0.5) / k
+                Y = (sy - self.oy + 0.5) / k
+                s = 2 * (Y + y1)
+                x, z = (s + X) / 2, (s - X) / 2
+                if faces.get("up") and x0 - e <= x < x1 + e and z0 - e <= z < z1 + e:
+                    self.lay(sx, sy, x + y1 + z, faces["up"](x, y1, z), "up")
+                    continue
+                z = x1 - X
+                y = (x1 + z) / 2 - Y
+                if faces.get("east") and z0 - e <= z < z1 + e and y0 - e <= y < y1 + e:
+                    self.lay(sx, sy, x1 + y + z, faces["east"](x1, y, z), "east")
+                    continue
+                x = X + z1
+                y = (x + z1) / 2 - Y
+                if faces.get("south") and x0 - e <= x < x1 + e and y0 - e <= y < y1 + e:
+                    self.lay(sx, sy, x + y + z1, faces["south"](x, y, z1), "south")
+
+    def lay(self, sx, sy, d, colour, face):
+        if colour is not None:
+            self.put(sx, sy, d, shade(colour, LIGHT[face]))
+
+    def rimmed(self):
+        out = [row[:] for row in self.px]
+        for y in range(SIZE):
+            for x in range(SIZE):
+                if self.depth[y][x] is not None:
+                    continue
+                if any(0 <= y + dy < SIZE and 0 <= x + dx < SIZE
+                       and self.depth[y + dy][x + dx] is not None
+                       for dy, dx in ((-1, 0), (1, 0), (0, -1), (0, 1))):
+                    out[y][x] = RIM
+        return out
+
+
+def texel(tex, u, v):
+    return tex[int(v) % 16][int(u) % 16]
+
+
+def face_uv(el, name, m):
+    """The texel a model point m shows on the element's face, by the model
+    format's own rules for which way each face's uv runs."""
+    (fx, fy, fz), (tx, ty, tz) = el["from"], el["to"]
+    u0, v0, u1, v1 = el["faces"][name]["uv"]
+    mx, my, mz = m
+
+    def lerp(a, b, t0, t1, t):
+        return a + (b - a) * ((t - t0) / (t1 - t0) if t1 != t0 else 0)
+
+    if name == "north":
+        return lerp(u0, u1, tx, fx, mx), lerp(v0, v1, ty, fy, my)
+    if name == "south":
+        return lerp(u0, u1, fx, tx, mx), lerp(v0, v1, ty, fy, my)
+    if name == "east":
+        return lerp(u0, u1, tz, fz, mz), lerp(v0, v1, ty, fy, my)
+    if name == "west":
+        return lerp(u0, u1, fz, tz, mz), lerp(v0, v1, ty, fy, my)
+    if name == "up":
+        return lerp(u0, u1, fx, tx, mx), lerp(v0, v1, fz, tz, mz)
+    return lerp(u0, u1, fx, tx, mx), lerp(v0, v1, tz, fz, mz)
+
+
+def place(c, elements, tex, origin, cut=None):
+    """Draw a ladder model's elements in the block at origin, turned to face
+    the viewer's left (+z): the model's back, built against z = 16, goes to
+    -z. cut keeps only model y in [cut0, cut1). Returns the boxes drawn."""
+    bx, by, bz = origin
+    boxes = []
+    for el in elements:
+        (fx, fy, fz), (tx, ty, tz) = el["from"], el["to"]
+        if cut:
+            fy, ty = max(fy, cut[0]), min(ty, cut[1])
+            if fy >= ty:
                 continue
-            sprite[y][x] = wood_body
-            if y + 1 < 16:
-                sprite[y + 1][x] = wood_shadow
+        lo = (bx + 16 - tx, by + fy, bz + 16 - tz)
+        hi = (bx + 16 - fx, by + ty, bz + 16 - fz)
+        to_model = lambda a, b, cc: (bx + 16 - a, b - by, bz + 16 - cc)
+        names = {"up": "up", "south": "north", "east": "west"}
 
-    for y in range(16):
-        drift = SWAY[y]
-        for rail in (LEFT_RAIL, RIGHT_RAIL):
-            x = rail + drift
-            if 0 <= x < 16:
-                sprite[y][x] = rope_light if y % 2 == 0 else rope_shadow
+        def painter(world_face, el=el, to_model=to_model):
+            name = names[world_face]
+            if name not in el["faces"]:
+                return None
 
-    return sprite
+            def colour(a, b, cc):
+                u, v = face_uv(el, name, to_model(a, b, cc))
+                u0, v0, u1, v1 = el["faces"][name]["uv"]
+                u = min(max(int(u), int(min(u0, u1))), int(max(u0, u1)) - 1)
+                v = min(max(int(v), int(min(v0, v1))), int(max(v0, v1)) - 1)
+                return tex[v][u]
+            return colour
+        c.box(lo, hi, {f: painter(f) for f in ("up", "south", "east")})
+        boxes.append((lo, hi))
+    return boxes
 
 
+SHADOW = 0.62
+# Sunlight from behind and above: each texel of height throws its shadow
+# this far toward the viewer's left (+z), far enough that the rungs' shadows
+# come apart and the ground shows a ladder.
+THROW = 1.25
 
-def scale(pixels, n):
-    """Nearest neighbour only: these are pixel textures, never smooth them."""
-    return [[px for px in row for _ in range(n)] for row in pixels for _ in range(n)]
 
-
-def dim(px, factor):
-    return tuple(min(255, int(c * factor)) for c in px[:3]) + (px[3],)
+def textures():
+    t = {n: vanilla("block/%s.png" % n) for n in ("ladder", "grass_block_side", "grass_block_top")}
+    t["grass_top"] = [[tint(p, GRASS_TINT) for p in row] for row in t["grass_block_top"]]
+    t["ladder_model"] = model("minecraft/models/block/ladder.json")
+    return t
 
 
 def build_icon():
-    wall = [[dim(px, 0.45) for px in row] for row in vanilla("block/oak_planks.png")[:16]]
-    ladder = build_item()
+    t = textures()
+    c = Canvas(56, 92, 3)
+    # Two blocks of ladder standing in open air, nothing behind them: the
+    # model's back sits at z = 0, so the block it occupies starts at -1.
+    boxes = []
+    for y in (0, 16):
+        boxes += place(c, t["ladder_model"], t["ladder"], (0, y, -1))
 
-    for y in range(16):
-        for x in range(16):
-            if ladder[y][x][3]:
-                wall[y][x] = ladder[y][x]
-    return scale(wall, 8)
+    # Its shadow on the ground: every box swept along the light to y = 0.
+    shadows = [(lo[0], lo[2] + lo[1] * THROW, hi[0], hi[2] + hi[1] * THROW) for lo, hi in boxes]
+
+    def ground(a, b, cc):
+        colour = texel(t["grass_top"], a, cc)
+        if any(x0 <= a < x1 and z0 <= cc < z1 for x0, z0, x1, z1 in shadows):
+            return shade(colour, SHADOW)
+        return colour
+
+    side = t["grass_block_side"]
+    # Drawn after the ladder; the depth buffer keeps the ladder in front.
+    c.box((-6, -6, -6), (22, 0, 48), {
+        "up": ground,
+        "south": lambda a, b, cc: texel(side, a, -b),
+        "east": lambda a, b, cc: texel(side, -cc, -b),
+    })
+    return c.rimmed()
 
 
 if __name__ == "__main__":
