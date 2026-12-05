@@ -3,6 +3,11 @@
     "Ladders with real rails and rungs that stand up wherever you put them, with no wall needed behind, and a rope ladder that unrolls itself down a drop."
   ],
   "versions": {
+    "1.0.9": [
+      "Logs through the mod's SLF4J logger, as the rest of the suite does, rather than printing to stdout.",
+      "A rope ladder still unrolling when its chunk unloads waits there for somebody to come back, instead of loading the chunk again to finish.",
+      "A mod menu icon: the mod's 3D ladder, two blocks tall, standing on its own on the grass with its shadow beside it."
+    ],
     "1.0.8": [
       "Describes itself in one short line of what it adds."
     ],
