@@ -22,6 +22,7 @@ Throw it at a wall or off a ledge and it unrolls downward, one piece of the stac
 
 - **Off a wall** it hangs on the face you clicked, the way one placed by hand would.
 - **Off the top of a block** it goes over the edge you are looking across, which is what anybody standing at a cliff holding a rope is about to do.
+- **On a rope already hanging** it carries on down from that rope's bottom rung.
 - **It stops at the first thing in its way** - ground, a chest, somebody's build - rather than pushing past it, so a rope thrown down a shaft lands on the floor of the shaft.
 
 **Cut it anywhere and everything under it comes down.** The only thing holding the rest of the rope up was the rung you just took, so the whole drop lands on the floor as rope ladder again - which is also how you get one back down off a cliff you have finished with, in one hit rather than sixty. Cut it while it is still falling, or put something in its way, and the part that never got down lands beside it as pieces.
