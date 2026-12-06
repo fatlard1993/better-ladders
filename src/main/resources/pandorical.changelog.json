@@ -3,6 +3,9 @@
     "Ladders with real rails and rungs that stand up wherever you put them, with no wall needed behind, and a rope ladder that unrolls itself down a drop."
   ],
   "versions": {
+    "1.0.10": [
+      "Builds against Fabric API 0.168.0 and Loader 0.20.1, the suite's pin."
+    ],
     "1.0.9": [
       "Logs through the mod's SLF4J logger, as the rest of the suite does, rather than printing to stdout.",
       "A rope ladder still unrolling when its chunk unloads waits there for somebody to come back, instead of loading the chunk again to finish.",
