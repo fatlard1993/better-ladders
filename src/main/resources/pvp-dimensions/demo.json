@@ -1,5 +1,6 @@
 {
   "demo": {
+    "guide": { "name": "Climber", "disguise": "minecraft:villager" },
     "name": "Better Ladders",
     "icon": "better-ladders-justfatlard:rope_ladder",
     "about": [
