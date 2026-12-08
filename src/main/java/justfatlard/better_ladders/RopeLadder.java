@@ -75,7 +75,7 @@ public final class RopeLadder {
 		int run = measure(level, from, pieces);
 		if (run == 0) return 0;
 
-		level.playSound(null, from, SoundEvents.WOOL_PLACE, SoundSource.BLOCKS, 1.0F, 1.0F);
+		level.playSound(null, from, SoundEvents.WOOL.placeSound().orElseThrow().value(), SoundSource.BLOCKS, 1.0F, 1.0F);
 
 		Drop drop = new Drop(level, from, facing, run);
 		if (!drop.tick()) falling.add(drop);
@@ -153,7 +153,7 @@ public final class RopeLadder {
 			level.setBlock(rung, level.getFluidState(rung).createLegacyBlock(), Block.UPDATE_ALL);
 		}
 
-		level.playSound(null, top, SoundEvents.WOOL_BREAK, SoundSource.BLOCKS, 1.0F, 1.2F);
+		level.playSound(null, top, SoundEvents.WOOL.breakSound().orElseThrow().value(), SoundSource.BLOCKS, 1.0F, 1.2F);
 		int stack = Main.ROPE_LADDER_ITEM.getDefaultMaxStackSize();
 		for (int left = rungs.size(); left > 0; left -= stack) {
 			player.getInventory().placeItemBackInInventory(new ItemStack(Main.ROPE_LADDER_ITEM, Math.min(left, stack)), Prediction.SERVER_ONLY);
@@ -200,13 +200,13 @@ public final class RopeLadder {
 				return true;
 			}
 
-			boolean wet = existing.getFluidState().getType() == Fluids.WATER;
+			boolean wet = existing.getFluidState().isSourceOfType(Fluids.WATER);
 			level.setBlock(at, ladder.setValue(LadderBlock.WATERLOGGED, wet), Block.UPDATE_ALL);
 			placed++;
 
 			// Each rung lands a little lower in pitch than the last: the ear hears it going down.
 			float pitch = 1.2F - 0.4F * placed / run;
-			level.playSound(null, at, SoundEvents.SCAFFOLDING_PLACE, SoundSource.BLOCKS, 0.4F, pitch);
+			level.playSound(null, at, SoundEvents.SCAFFOLDING.placeSound().orElseThrow().value(), SoundSource.BLOCKS, 0.4F, pitch);
 
 			if (placed >= run) {
 				if (!level.getBlockState(at.below()).canBeReplaced()) land(at.below());
@@ -226,7 +226,7 @@ public final class RopeLadder {
 					handBack(at.above());
 					return;
 				}
-				boolean wet = existing.getFluidState().getType() == Fluids.WATER;
+				boolean wet = existing.getFluidState().isSourceOfType(Fluids.WATER);
 				level.setBlock(at, ladder.setValue(LadderBlock.WATERLOGGED, wet), Block.UPDATE_ALL);
 				placed++;
 				at.move(Direction.DOWN);
@@ -236,7 +236,7 @@ public final class RopeLadder {
 		/** The bottom rung meeting the floor: a thud, and dust off whatever it landed on. */
 		private void land(BlockPos floor) {
 			BlockPos rung = floor.above();
-			level.playSound(null, rung, SoundEvents.LADDER_PLACE, SoundSource.BLOCKS, 1.0F, 0.7F);
+			level.playSound(null, rung, SoundEvents.LADDER.placeSound().orElseThrow().value(), SoundSource.BLOCKS, 1.0F, 0.7F);
 			level.sendParticles(new BlockParticleOption(ParticleTypes.BLOCK, level.getBlockState(floor)),
 				rung.getX() + 0.5, rung.getY() + 0.1, rung.getZ() + 0.5, 8, 0.25, 0.05, 0.25, 0.0);
 		}
