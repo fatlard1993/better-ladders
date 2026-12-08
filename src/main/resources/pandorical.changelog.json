@@ -3,6 +3,9 @@
     "Ladders with real rails and rungs that stand up wherever you put them, with no wall needed behind, and a rope ladder that unrolls itself down a drop."
   ],
   "versions": {
+    "1.0.12": [
+      "The rope ladder is in the creative Functional Blocks tab, straight after the ladder."
+    ],
     "1.0.11": [
       "The demo's guide is Climber as a villager, where npcd is installed."
     ],
