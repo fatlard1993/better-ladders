@@ -4,12 +4,15 @@ import justfatlard.pandorical.api.BlockRegistration;
 import justfatlard.pandorical.api.ItemRegistration;
 import justfatlard.pandorical.api.PandoricalApi;
 import net.fabricmc.api.ModInitializer;
+import net.fabricmc.fabric.api.creativetab.v1.CreativeModeTabEvents;
 import net.minecraft.core.Registry;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
+import net.minecraft.world.item.CreativeModeTabs;
 import net.minecraft.world.item.Item;
+import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.state.BlockBehaviour;
@@ -59,6 +62,9 @@ public class Main implements ModInitializer {
 		Registry.register(BuiltInRegistries.BLOCK, ROPE_LADDER_ID, ROPE_LADDER);
 		Registry.register(BuiltInRegistries.ITEM, ROPE_LADDER_ID, ROPE_LADDER_ITEM);
 		RopeLadder.init();
+
+		CreativeModeTabEvents.modifyOutputEvent(CreativeModeTabs.FUNCTIONAL_BLOCKS).register(output ->
+			output.insertAfter(Items.LADDER, ROPE_LADDER_ITEM));
 
 		LOGGER.info("Loaded (server-side with Pandorical)");
 	}
