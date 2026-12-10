@@ -45,8 +45,12 @@ public class Main implements ModInitializer {
 	@Override
 	public void onInitialize() {
 		if (PandoricalApi.isAvailable()) {
+			// White wool, not a ladder: the stand-in is what its own player hears climbing,
+			// stepping on and cutting it, and a ladder base gave them a ladder's knock on a rope
+			// ladder everyone else heard as soft rope. Climbing, facing and shape are all sent
+			// from the real block, not taken from the base.
 			PandoricalApi.content().registerBlock(MOD_ID + ":rope_ladder", new BlockRegistration()
-				.baseBlock("minecraft:ladder")
+				.baseBlock("minecraft:white_wool")
 				.model(MOD_ID + ":block/rope_ladder"));
 			PandoricalApi.content().registerItem(MOD_ID + ":rope_ladder", new ItemRegistration()
 				.model(MOD_ID + ":item/rope_ladder"));
