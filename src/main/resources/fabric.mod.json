@@ -8,7 +8,8 @@
     "justfatlard"
   ],
   "contact": {
-    "sources": "https://github.com/fatlard1993/better-ladders"
+    "sources": "https://github.com/fatlard1993/better-ladders",
+    "issues": "https://github.com/fatlard1993/better-ladders/issues"
   },
   "license": "MIT",
   "icon": "assets/better-ladders-justfatlard/icon.png",
