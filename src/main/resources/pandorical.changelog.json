@@ -14,13 +14,13 @@
       "The rope ladder is in the creative Functional Blocks tab, straight after the ladder."
     ],
     "1.0.11": [
-      "The demo's guide is Climber as a villager, where npcd is installed."
+      "Climber, a villager, meets you in its demo."
     ],
     "1.0.9": [
       "A rope ladder still unrolling when its chunk unloads waits there for somebody to come back, instead of loading the chunk again to finish."
     ],
     "1.0.7": [
-      "A demo to play in PvP Dimensions' onboarding."
+      "A short demo to play, from Play demo on its page in the mod menu."
     ],
     "1.0.5": [
       "Sneak and use the top rung of a rope ladder to haul the whole rope up into your inventory."
