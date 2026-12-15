@@ -17,8 +17,7 @@
       "The demo's guide is Climber as a villager, where npcd is installed."
     ],
     "1.0.9": [
-      "A rope ladder still unrolling when its chunk unloads waits there for somebody to come back, instead of loading the chunk again to finish.",
-      "A mod menu icon: the mod's 3D ladder, two blocks tall, standing on its own on the grass with its shadow beside it."
+      "A rope ladder still unrolling when its chunk unloads waits there for somebody to come back, instead of loading the chunk again to finish."
     ],
     "1.0.7": [
       "A demo to play in PvP Dimensions' onboarding."
