@@ -1,6 +1,6 @@
 # Better Ladders
 
-A Fabric mod that gives ladders rails and rungs, lets them stand on their own, and adds a rope ladder that unrolls itself down a drop.
+Ladders with real rails and rungs that stand up wherever you put them, and a rope ladder you throw off a ledge to unroll itself down the drop.
 
 ## Ladders Are Not Flat
 
@@ -18,7 +18,7 @@ Here a ladder stays where you put it. Placed in open air it takes the direction 
 
 Its own block, not a ladder wearing a different name: rope rails with slats between them, a good deal quicker and quieter to cut than nailed timber. Six string down the sides and a stick in the middle make two, which is a rope ladder's whole bill of materials.
 
-Throw it at a wall or off a ledge and it unrolls downward, one piece of the stack per rung, until it reaches the ground or you run out. It takes its time about it: the first rung lands with the click and the rest follow it down, quickening as they go the way anything falling does, each one rattling as it lands, and the whole rope thuds and kicks up dust when it meets the floor. All of that is the server's doing, so a vanilla client sees and hears it too.
+Throw it at a wall or off a ledge and it unrolls downward, one piece of the stack per rung, until it reaches the ground or you run out. It takes its time about it: the first rung lands with the click and the rest follow it down, quickening as they go the way anything falling does, each one rattling as it lands, and the whole rope thuds and kicks up dust when it meets the floor.
 
 - **Off a wall** it hangs on the face you clicked, the way one placed by hand would.
 - **Off the top of a block** it goes over the edge you are looking across, which is what anybody standing at a cliff holding a rope is about to do.
@@ -31,18 +31,18 @@ Throw it at a wall or off a ledge and it unrolls downward, one piece of the stac
 
 Nothing is lost doing it. Every rung dropped is a rung returned, so the coil and what it becomes are the same thing in two shapes.
 
-This mod is also the reason a ladder needs no wall, and the rope needs that more than anything else does: thrown into open air, it stays where it lands.
+## For server owners
 
-## Pandorical
+### Pandorical
 
 Better Ladders runs server-side, and Pandorical is required there: the server will not load this mod without it. It ships the 3D ladder model and the rope ladder's own block, item and model through Pandorical's content sync.
 
-**The Pandorical mod must be installed client-side** to see either. Without it a client sees vanilla's flat ladder, and ladders standing unsupported still work, because that is decided on the server. The rope ladder is a real registered block, so a client without Pandorical cannot render it and cannot receive chunks containing one.
+**The Pandorical mod must be installed client-side.** The rope ladder is a real registered block and item, new to the game, so a game without Pandorical cannot join a server running this mod.
 
-## Development
+### Development
 
 Installing, the map of the source and the art pipeline are in [DEVELOPMENT.md](DEVELOPMENT.md).
 
-## License
+### License
 
 MIT, see [LICENSE](LICENSE).
