@@ -4,6 +4,8 @@
 
 Ladders with real rails and rungs that stand up wherever you put them, and a rope ladder you throw off a ledge to unroll itself down the drop.
 
+![A rope ladder with white rope rails and wooden slats hanging down a stone face, and beside it a wooden ladder standing upright on open grass with nothing behind it](screenshots/ladders.jpg)
+
 ## Ladders are not flat
 
 Vanilla's ladder is one plane with a ladder drawn on it, which is why a ladder seen edge-on is not there at all. This is the same picture given depth: two rails standing a pixel off the wall, four rungs between them.

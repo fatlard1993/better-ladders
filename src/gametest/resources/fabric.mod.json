@@ -10,7 +10,8 @@
 		"fabric-client-gametest": [
 			"justfatlard.better_ladders.gametest.SmokeTest",
 			"justfatlard.better_ladders.gametest.CreativeTabPlacing",
-			"justfatlard.better_ladders.gametest.StandInsSoundAlike"
+			"justfatlard.better_ladders.gametest.StandInsSoundAlike",
+			"justfatlard.better_ladders.gametest.Showcase"
 		]
 	},
 	"depends": {
