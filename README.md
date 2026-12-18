@@ -1,6 +1,6 @@
 # Better Ladders
 
-<a href="https://fatlard1993.github.io/ender-index/mod/github/fatlard1993/better-ladders"><img src="https://fatlard1993.github.io/ender-index/badge.svg" alt="Listed on ender index" height="20"></a>
+<a href="https://fatlard1993.github.io/ender-index/mod/github/fatlard1993/better-ladders"><img src="https://fatlard1993.github.io/ender-index/badge.svg" alt="Get it on ender index"></a>
 
 Ladders with real rails and rungs that stand up wherever you put them, and a rope ladder you throw off a ledge to unroll itself down the drop.
 
