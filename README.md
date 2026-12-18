@@ -4,13 +4,13 @@
 
 Ladders with real rails and rungs that stand up wherever you put them, and a rope ladder you throw off a ledge to unroll itself down the drop.
 
-## Ladders Are Not Flat
+## Ladders are not flat
 
 Vanilla's ladder is one plane with a ladder drawn on it, which is why a ladder seen edge-on is not there at all. This is the same picture given depth: two rails standing a pixel off the wall, four rungs between them.
 
 **It is vanilla's own texture, rearranged.** Each face takes the part of `block/ladder.png` that already shows that part (rails from the texture's rail columns, rungs from its rung rows), so a resource pack that retextures ladders still retextures these.
 
-## Ladders Hold Themselves Up
+## Ladders hold themselves up
 
 Vanilla wants a solid face behind every rung, which turns a climb down a shaft into a building job: you build a wall you did not want, to hang a ladder on, in a hole you are about to leave.
 
@@ -37,7 +37,7 @@ Nothing is lost doing it. Every rung dropped is a rung returned, so the coil and
 
 ### Pandorical
 
-Better Ladders runs server-side, and Pandorical is required there: the server will not load this mod without it. It ships the 3D ladder model and the rope ladder's own block, item and model through Pandorical's content sync.
+Better Ladders runs server-side, and needs [Fabric API](https://modrinth.com/mod/fabric-api) and [Pandorical](https://github.com/fatlard1993/pandorical) there: the server will not load this mod without them. It ships the 3D ladder model and the rope ladder's own block, item and model through Pandorical's content sync.
 
 **The Pandorical mod must be installed client-side.** The rope ladder is a real registered block and item, new to the game, so a game without Pandorical cannot join a server running this mod.
 
